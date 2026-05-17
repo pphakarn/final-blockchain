@@ -6,9 +6,7 @@ contract Finalproject {
     address public owner;
     bool public votingActive;
 
-    // -----------------------------
     // STRUCT
-    // -----------------------------
     struct Candidate {
         uint256 number;
         string name;
@@ -20,40 +18,34 @@ contract Finalproject {
     string name;
     }
 
-    // -----------------------------
+
     // STORAGE
-    // -----------------------------
-    Candidate[] public candidateList;
+    Candidate[] private candidateList;
 
     mapping(uint256 => bool) public numberExists;
     mapping(address => bool) public hasVoted;
 
-    // -----------------------------
+
     // EVENTS
-    // -----------------------------
     event Voted(address indexed voter, uint256 candidateNumber);
     event VotingStatusChanged(bool status);
     event CandidateRegistered(uint256 number, string name);
 
-    // -----------------------------
+
     // CONSTRUCTOR
-    // -----------------------------
     constructor() {
         owner = msg.sender;
         votingActive = true;
     }
 
-    // -----------------------------
+
     // MODIFIER
-    // -----------------------------
     modifier onlyOwner() {
         require(msg.sender == owner, "You are not the owner");
         _;
     }
 
-    // -----------------------------
     // REGISTER CANDIDATE
-    // -----------------------------
     function registerCandidate(
         uint256 _number,
         string memory _name
@@ -71,9 +63,8 @@ contract Finalproject {
         emit CandidateRegistered(_number, _name);
     }
 
-    // -----------------------------
+
     // VOTE
-    // -----------------------------
     function vote(uint256 _number) public {
 
         require(votingActive, "Voting is currently closed");
@@ -95,9 +86,8 @@ contract Finalproject {
         emit Voted(msg.sender, _number);
     }
 
-    // -----------------------------
+
     // OPEN / CLOSE VOTING
-    // -----------------------------
     function toggleVoting() public onlyOwner {
 
         votingActive = !votingActive;
@@ -105,9 +95,8 @@ contract Finalproject {
         emit VotingStatusChanged(votingActive);
     }
 
-    // -----------------------------
+
     // FIND WINNER
-    // -----------------------------
     function winner()
         public
         view
@@ -116,6 +105,7 @@ contract Finalproject {
             uint256 winnerVote
         )
     {
+        require(!votingActive, "Voting is still active. Please close voting first.");
 
         uint256 highestVotes = 0;
 
@@ -124,18 +114,13 @@ contract Finalproject {
             if(candidateList[i].voteCount > highestVotes) {
 
                 highestVotes = candidateList[i].voteCount;
-
                 winnerName = candidateList[i].name;
-
                 winnerVote = candidateList[i].voteCount;
             }
         }
     }
 
-    // -----------------------------
     // GET ALL CANDIDATES
-    // -----------------------------
-    
     function getAllCandidatesBfVote()
     public
     view
@@ -155,17 +140,20 @@ contract Finalproject {
     function getAllCandidatesAtVote()
     public
     view
-    returns (Candidate[] memory){
+    returns (Candidate[] memory)
+    {
+        require(!votingActive, "Voting is still active");
+        
         return candidateList;
     }
-    // -----------------------------
+
     // GET SCORE BY NUMBER
-    // -----------------------------
     function getVoteCount(uint256 _number)
         public
         view
         returns(uint256)
     {
+        require(!votingActive, "Voting is still active");
 
         for(uint256 i = 0; i < candidateList.length; i++) {
 
